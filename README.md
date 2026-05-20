@@ -1,59 +1,172 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Laboratory Work #2 (Laravel + Databases)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+## Project Overview
 
-## About Laravel
+This repository contains the implementation of **Laboratory Work #2** for the topic:
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- Raw SQL in Laravel (`DB` facade)
+- Query Builder
+- Eloquent ORM
+- Eloquent Relationships
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Selected domain: **Variant 7 - Restaurant**  
+Database engine: **SQLite**
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+The implementation focuses on code and API demonstration endpoints (JSON responses).
 
-## Learning Laravel
+## Database Schema (Restaurant)
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+The domain includes 5 main tables:
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+1. `categories`
+2. `dishes`
+3. `employees`
+4. `tables`
+5. `orders`
 
-## Laravel Sponsors
+Main relationships:
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+- `Category` has many `Dish`
+- `Employee` has many `Order`
+- `DiningTable` has many `Order`
+- `Dish` has many `Order`
+- `Order` belongs to `Employee`, `DiningTable`, and `Dish`
+- One-to-one demo: `DiningTable` belongs to `Employee` as `responsible_employee_id`
 
-### Premium Partners
+## Implemented Parts
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+### 1) Raw SQL Demo
 
-## Contributing
+Route:
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+- `GET /raw-demo`
 
-## Code of Conduct
+Demonstrates:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+- `DB::statement` and `DB::unprepared`
+- `DB::select` with positional and named parameters
+- `DB::insert`, `DB::update`, `DB::delete`
+- `DB::transaction` for related operations
 
-## Security Vulnerabilities
+### 2) Query Builder Demo
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Routes:
 
-## License
+- `GET /qb/all`
+- `GET /qb/filter`
+- `GET /qb/selected-columns`
+- `GET /qb/paginated`
+- `GET /qb/aggregates`
+- `GET /qb/join-inner`
+- `GET /qb/join-left`
+- `GET /qb/join-right`
+- `GET /qb/insert-update-delete`
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Includes filtering, projections, pagination, aggregates, joins, and write operations.
+For SQLite, `/qb/join-right` contains a documented fallback equivalent.
+
+### 3) Eloquent CRUD Demo
+
+Routes:
+
+- `GET /eq/index`
+- `GET /eq/show/{id}`
+- `GET|POST /eq/store`
+- `GET|PUT|PATCH /eq/update/{id}`
+- `GET|DELETE /eq/destroy/{id}`
+- `GET /eq/stats`
+- `GET /eq/big-data`
+
+Includes:
+
+- read operations (`all`, `where`, `findOrFail`, `firstWhere`)
+- create (`new + save`, `create`)
+- update (single and mass)
+- delete (`delete`, `destroy`)
+- aggregate methods (`count`, `max`, `avg`)
+- memory comparison for `chunk`, `cursor`, `lazy`
+
+### 4) Eloquent Relationships Demo
+
+Routes:
+
+- `GET /rel/related-model`
+- `GET /rel/related-collection`
+- `GET /rel/eager-loading`
+- `GET /rel/filter-through-relations`
+- `GET /rel/aggregates`
+- `GET|POST /rel/create-related`
+
+Demonstrates:
+
+- model-to-model access
+- related collections
+- eager loading
+- `has` / `whereHas`
+- `withCount`
+- creating related records via relationship methods
+
+## Project Structure (Key Files)
+
+- `routes/web.php`
+- `app/Http/Controllers/QueryBuilderController.php`
+- `app/Http/Controllers/EloquentController.php`
+- `app/Http/Controllers/RelationshipController.php`
+- `app/Models/Category.php`
+- `app/Models/Dish.php`
+- `app/Models/Employee.php`
+- `app/Models/DiningTable.php`
+- `app/Models/Order.php`
+- `database/migrations/*restaurant tables*`
+- `database/factories/*`
+- `database/seeders/DatabaseSeeder.php`
+
+## Local Setup
+
+### Requirements
+
+- PHP 8.3+
+- Composer
+- SQLite extension enabled in PHP
+
+### Install and Run
+
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+```
+
+For SQLite, ensure:
+
+- `DB_CONNECTION=sqlite`
+- `DB_DATABASE=database/database.sqlite`
+
+Create the DB file if needed:
+
+```bash
+type nul > database/database.sqlite
+```
+
+Run migrations and seed data:
+
+```bash
+php artisan migrate:fresh --seed
+```
+
+Start the app:
+
+```bash
+php artisan serve
+```
+
+## Quick Verification
+
+Open these URLs in browser/Postman:
+
+- `http://127.0.0.1:8000/raw-demo`
+- `http://127.0.0.1:8000/qb/all`
+- `http://127.0.0.1:8000/eq/index`
+- `http://127.0.0.1:8000/rel/eager-loading`
+
+All demo routes return JSON.
